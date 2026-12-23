@@ -35,7 +35,7 @@ jobs:
           fi
 
       - name: Build Debug APK
-        run: for d in *app*; do [ -d "$d" ] && [ "$d" != "app" ] && mv "$d" app; done; ls -la app && gradle :app:assembleDebug --no-daemon --stacktrace
+        run: for d in *app*; do [ -d "$d" ] && [ "$d" != "app" ] && mv "$d" app; done; gradle :app:assembleDebug -Pandroid.useAndroidX=true --no-daemon --stacktrace
 
 
       - name: Upload APK
