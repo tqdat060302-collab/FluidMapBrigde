@@ -35,8 +35,7 @@ jobs:
           fi
 
       - name: Build Debug APK
-        run: ls -la && ls -la app && gradle :app:tasks --all --no-daemon
-
+        run: mv "app "* app 2>/dev/null || true; gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
