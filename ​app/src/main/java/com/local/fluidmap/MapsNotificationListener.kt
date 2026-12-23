@@ -48,18 +48,20 @@ class MapsNotificationListener : NotificationListenerService() {
         val text = (if (!bigText.isNullOrEmpty()) bigText else extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()).orEmpty()
         val subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.trim().orEmpty()
 
+        if (title.isEmpty() && text.isEmpty()) return
+
         val actionsText = notif.actions
             ?.joinToString(" ") { it.title?.toString().orEmpty() }
             ?.lowercase()
             .orEmpty()
         val hasExitAction = "exit" in actionsText || "thoát" in actionsText ||
-            "stop" in actionsText || "dừng" in actionsText
+            "stop" in actionsText || "dừng" in actionsText || "cancel" in actionsText
         val isNavCategory = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
             notif.category == Notification.CATEGORY_NAVIGATION
-        val looksLikeNav = isNavCategory || (sbn.isOngoing && (hasExitAction || NavParser.hasDistance("$title $text")))
+        val isOngoingNav = sbn.isOngoing || (notif.flags and Notification.FLAG_ONGOING_EVENT) != 0
+        val looksLikeNav = isNavCategory || hasExitAction || (isOngoingNav && (NavParser.hasDistance("$title $text") || subText.isNotEmpty()))
 
         if (!looksLikeNav) return
-        if (title.isEmpty() && text.isEmpty()) return
 
         activeNavKey = sbn.key
 
@@ -89,13 +91,16 @@ class MapsNotificationListener : NotificationListenerService() {
         NavStateBus.post(data)
 
         if (Settings.canDrawOverlays(this)) {
+            val serviceIntent = Intent(this, NavPillService::class.java)
             try {
-                ContextCompat.startForegroundService(
-                    this,
-                    Intent(this, NavPillService::class.java)
-                )
+                ContextCompat.startForegroundService(this, serviceIntent)
             } catch (_: Exception) {
+                try {
+                    startService(serviceIntent)
+                } catch (_: Exception) {
+                }
             }
         }
     }
 }
+
