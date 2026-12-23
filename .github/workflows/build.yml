@@ -35,7 +35,7 @@ jobs:
           fi
 
       - name: Build Debug APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: ls -la && ls -la app && gradle :app:tasks --all --no-daemon
 
 
       - name: Upload APK
